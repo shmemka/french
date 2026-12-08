@@ -391,8 +391,11 @@ function qzSetCard(href, title, sub, scope, extra){
 /* ---------- главная: вкладки ---------- */
 function qzHome(tab){
   main.innerHTML = `<div class="col qq-col qq-home">
-  <header class="qq-head qq-head-row"><div class="qq-head-t"><h1>Quizlet</h1><p class="qq-lead">${t("qqLead")}</p></div><a class="btn sec qq-newb" href="#quizlet/new">${f7("plus")}${t("qqNewSet")}</a></header>
-  <div class="qq-tabs seg big" role="tablist">${QZTABS.map(k=>`<button type="button" role="tab" data-tab="${k}" aria-controls="qqp-${k}">${t("qqTab")[k]}${k === "my" ? `<span class="qq-tabn">${qzUsets().length || ""}</span>` : ""}</button>`).join("")}</div>
+  <header class="qq-head"><h1>Quizlet</h1><p class="qq-lead">${t("qqLead")}</p></header>
+  <div class="qq-bar">
+    <div class="qq-tabs" role="tablist">${QZTABS.map(k=>`<button type="button" role="tab" data-tab="${k}" aria-controls="qqp-${k}">${t("qqTab")[k]}<span class="qq-tabn">${k === "my" ? (qzUsets().length || "") : ""}</span></button>`).join("")}</div>
+    <a class="btn sec qq-newb" href="#quizlet/new">${f7("plus")}${t("qqNewSet")}</a>
+  </div>
   ${QZTABS.map(k=>`<section class="qq-pane" id="qqp-${k}" data-pane="${k}" role="tabpanel" hidden></section>`).join("")}
   </div>`;
   $$("[data-tab]", main).forEach(b=>b.addEventListener("click", ()=>{
@@ -420,18 +423,20 @@ function qzPaneLearn(p){
   groups.sort((a, b)=>UORD(a.u) - UORD(b.u));
   p.innerHTML = `<section class="qq-today">
     <div class="qq-tl">
-      <p class="qq-eye">${t("qqToday")}</p>
-      <div class="qq-scope seg" role="group">${scopes.map(([id, l])=>`<button type="button" data-scope="${id}" class="${QZ.scope === id ? "on" : ""}" aria-pressed="${QZ.scope === id}">${l}</button>`).join("")}</div>
+      <div class="qq-th">
+        <h2>${t("qqToday")}</h2>
+        <div class="qq-per"><span>${t("qqPerDay")}</span><span class="seg">${[5, 10, 15, 20].map(n=>`<button type="button" data-per="${n}" class="${(QZ.perDay || 10) === n ? "on" : ""}">${n}</button>`).join("")}</span></div>
+      </div>
+      <div class="qq-scope" role="group">${scopes.map(([id, l])=>`<button type="button" data-scope="${id}" class="${QZ.scope === id ? "on" : ""}" aria-pressed="${QZ.scope === id}">${l}</button>`).join("")}</div>
       <div class="qq-tbody"></div>
     </div>
-    <div class="qq-tr">
-      <p class="qq-eye">${t("qqHowH")}</p>
+    <details class="qq-guide">
+      <summary>${t("qqHowH")}</summary>
       <ol class="qq-how">${t("qqHow").map(([h, d])=>`<li><b>${h}</b><span>${d}</span></li>`).join("")}</ol>
-      <div class="qq-per"><span>${t("qqPerDay")}</span><span class="seg">${[5, 10, 15, 20].map(n=>`<button type="button" data-per="${n}" class="${(QZ.perDay || 10) === n ? "on" : ""}">${n}</button>`).join("")}</span></div>
-    </div>
+    </details>
   </section>
   <div class="qq-sec-h"><h2>${t("qqBook")}</h2><p>${t("qqSetsSub")}</p></div>
-  ${groups.map(g=>`<div class="qq-group"><h3 class="qq-gh"><span class="qq-upill">${g.u.includes("–") ? "Unités " + g.u : "Unité " + g.u}</span></h3><div class="qq-sets">${g.sets.map(s=>qzSetCard("#quizlet/" + s.id, s.t, esc(LANG === "en" ? s.en : s.ru), s.id)).join("")}</div></div>`).join("")}`;
+  ${groups.map(g=>`<div class="qq-group"><h3 class="qq-gh">${g.u.includes("–") ? "Unités " + g.u : "Unité " + g.u}</h3><div class="qq-sets">${g.sets.map(s=>qzSetCard("#quizlet/" + s.id, s.t, esc(LANG === "en" ? s.en : s.ru), s.id)).join("")}</div></div>`).join("")}`;
   $$("[data-scope]", p).forEach(b=>b.addEventListener("click", ()=>{
     QZ.scope = b.dataset.scope; saveQZ();
     $$("[data-scope]", p).forEach(x=>{ x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });

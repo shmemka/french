@@ -20,6 +20,9 @@ Object.assign(I18N.ru, {
   langH:"Язык интерфейса", courseH:"Курс по умолчанию", newWordsH:"Новых слов в день (Quizlet)", resetH:"Сброс прогресса",
   themeH:"Тема", themeModes:{light:"Светлая", dark:"Тёмная", system:"Системная"}, paletteH:"Цветовая тема", frameH:"Рамка аватарки", patternH:"Фон страницы", cursorH:"Курсор",
   calH:"Активность за 8 недель", courseSw:"Курс",
+  accMono:ch=>`Буква «${ch}»`, accMoreAv:"Выбрать значок или градиент",
+  setLangDesc:"Язык интерфейса, пояснений и меню", setCourseDesc:"Открывается по умолчанию при входе", setNwDesc:"Сколько новых слов добавлять в дневное занятие Quizlet", setResetDesc:"Удаляет прогресс по темам, тестам и карточкам выбранного курса",
+  accInfoH:"Текущий курс", accCourseL:"Курс", accProgL:"Пройдено", accGoSet:"Изменить в настройках",
   bankL:"Банк заданий"
 });
 Object.assign(I18N.en, {
@@ -40,6 +43,9 @@ Object.assign(I18N.en, {
   langH:"Interface language", courseH:"Default course", newWordsH:"New words per day (Quizlet)", resetH:"Reset progress",
   themeH:"Theme", themeModes:{light:"Light", dark:"Dark", system:"System"}, paletteH:"Colour theme", frameH:"Avatar frame", patternH:"Page background", cursorH:"Cursor",
   calH:"Activity over 8 weeks", courseSw:"Course",
+  accMono:ch=>`Letter “${ch}”`, accMoreAv:"Choose a badge or gradient",
+  setLangDesc:"Language for navigation, labels and grammar hints", setCourseDesc:"Opened automatically when you launch the app", setNwDesc:"How many new words appear in each daily Quizlet session", setResetDesc:"Clears completed exercises, tests and flashcards for that course",
+  accInfoH:"Current course", accCourseL:"Course", accProgL:"Progress", accGoSet:"Change in settings",
   bankL:"Exercise bank"
 });
 
@@ -78,8 +84,12 @@ const owns = (cat, id) => !!catItem(cat, id);
 const bgCss = id => (catItem("bg", id) || CAT.bg[0]).css;
 function avHTML(prof, size, override){
   const p = Object.assign({}, prof, override || {});
-  const emoji = p.emoji || "🙂", fr = p.eq && p.eq.frame ? " fr-" + p.eq.frame : "";
-  return `<span class="av av-${size || "m"}${fr}" style="--avbg:${bgCss(p.bg || "peach")}"><span class="av-e">${emoji}</span></span>`;
+  const fr = p.eq && p.eq.frame ? " fr-" + p.eq.frame : "";
+  const isMono = p.emoji === "" || p.emoji === "mono";
+  const fallback = typeof t === "function" ? t("guest") : "G";
+  const ch = ((p.name || fallback).trim().charAt(0) || "G").toUpperCase();
+  const glyph = isMono ? `<span class="av-mono">${esc(ch)}</span>` : `<span class="av-e">${p.emoji || "🙂"}</span>`;
+  return `<span class="av av-${size || "m"}${fr}" style="--avbg:${bgCss(p.bg || "peach")}">${glyph}</span>`;
 }
 
 /* ---------- оформление: тема, палитра, узор, курсор ---------- */
@@ -295,18 +305,24 @@ function equip(key, silent){
 /* ---------- личный кабинет ---------- */
 let ACC_TAB = ls.get("edito-acctab") || "acc", PROG_C = null;
 function renderAccount(){
-  const isSupa = Cloud.kind === "supabase";
   const tabs = I18N[LANG].accTabs;
   const ico = {acc:f7("person"), set:f7("slider_horizontal_3"), prog:f7("chart_bar"), look:f7("paintbrush")};
-  main.innerHTML = `<div class="col">
-  <header class="t-head seyes acc-hero">
-    <div class="acc-av">${avHTML(S.prof, "xl")}</div>
-    <div class="acc-id"><p class="eyebrow">${t("accEyebrow")}</p><h1>${esc(S.prof.name || t("guest"))}</h1>
-</div>
+  const ct = courseTotals();
+  main.innerHTML = `<div class="col acc-page">
+  <header class="acc-top">
+    <div class="acc-top-id">
+      <div class="acc-av">${avHTML(S.prof, "l")}</div>
+      <div>
+        <h1>${esc(S.prof.name || t("guest"))}</h1>
+        <p class="acc-sub">${esc(COURSES[COURSE].name)} · ${esc(COURSES[COURSE].book)} · ${t("meProg", ct.d, ct.n)}</p>
+      </div>
+    </div>
   </header>
   ${Auth.recovery && ME ? recoveryHTML() : ""}
-  <div class="acc-tiles" role="tablist">${["acc","set","prog","look"].map(k=>`<button type="button" role="tab" class="acc-tile${ACC_TAB===k?" on":""}" data-tab="${k}" aria-selected="${ACC_TAB===k}"><span class="at-ico">${ico[k]}</span><b>${tabs[k][0]}</b><small>${tabs[k][1]}</small></button>`).join("")}</div>
-  <section class="acc-panel" id="accPanel"></section></div>`;
+  <div class="acc-layout">
+    <nav class="acc-rail" role="tablist">${["acc","set","prog","look"].map(k=>`<button type="button" role="tab" class="acc-rtab${ACC_TAB===k?" on":""}" data-tab="${k}" aria-selected="${ACC_TAB===k}">${ico[k]}<span>${tabs[k][0]}</span></button>`).join("")}</nav>
+    <section class="acc-panel" id="accPanel"></section>
+  </div></div>`;
   $$("[data-tab]", main).forEach(b=>b.addEventListener("click", ()=>{ ACC_TAB = b.dataset.tab; ls.set("edito-acctab", ACC_TAB); $$("[data-tab]", main).forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-selected", x===b); }); paintPanel(); }));
   wireAuth();
   paintPanel();
@@ -321,17 +337,44 @@ function paintPanel(){
 }
 function panelAcc(p){
   const isSupa = Cloud.kind === "supabase";
-  p.innerHTML = `<div class="panel-grid">
-    <div class="pcard"><h3>${t("profileH")}</h3>
-      <label class="fld"><span>${t("obName")}</span><div class="fld-row"><input id="accNameIn" maxlength="30" value="${esc(S.prof.name)}"><button type="button" class="btn sm pri" id="accNameSave">${t("nameSave")}</button></div></label>
-      ${ME && ME.email ? `<div class="kv"><span>${t("emailL")}</span><b>${esc(ME.email)}</b></div>` : ""}
+  const initCh = ((S.prof.name || t("guest")).trim().charAt(0) || "G").toUpperCase();
+  const isMono = S.prof.emoji === "" || S.prof.emoji === "mono";
+  const baseBgs = CAT.bg.slice(0, 6);
+  const extraBgs = CAT.bg.slice(6).filter(x=>owns("bg", x.id));
+  const ct = courseTotals();
+  p.innerHTML = `
+  <section class="acc-sec">
+    <h2 class="acc-sec-h">${t("profileH")}</h2>
+    <p class="acc-sec-p">${I18N[LANG].accTabs.acc[1]}</p>
+    <div class="acc-form">
+      <label class="acc-lbl"><span>${t("obName")}</span><div class="fld-row"><input id="accNameIn" maxlength="30" value="${esc(S.prof.name)}"><button type="button" class="btn pri" id="accNameSave">${t("nameSave")}</button></div></label>
+      <div class="acc-lbl"><span>${t("avatarH")}</span>
+        <div class="acc-av-pick">
+          ${avHTML(S.prof, "m")}
+          <button type="button" class="acc-mode-btn${isMono?" on":""}" data-pem="">${t("accMono", esc(initCh))}</button>
+          <div class="acc-sws">${baseBgs.map(x=>`<button type="button" class="acc-tone${x.id===S.prof.bg?" on":""}" data-pbg="${x.id}" style="--sw:${x.css}" aria-label="${esc(itemName("bg", x.id))}"></button>`).join("")}</div>
+        </div>
+        <details class="acc-more"><summary>${t("accMoreAv")}</summary>
+          <div class="acc-more-body">
+            <div class="ob-sec"><span class="ob-l">${t("obEmoji")}</span><div class="em-grid sm">${CAT.emoji.filter(x=>owns("emoji", x.id)).map(x=>`<button type="button" class="em${x.v===S.prof.emoji?" on":""}" data-pem="${x.v}">${x.v}</button>`).join("")}</div></div>
+            ${extraBgs.length ? `<div class="ob-sec"><span class="ob-l">${t("obBg")}</span><div class="sw-row">${extraBgs.map(x=>`<button type="button" class="sw${x.id===S.prof.bg?" on":""}" data-pbg="${x.id}" style="--sw:${x.css}" aria-label="${esc(itemName("bg", x.id))}"></button>`).join("")}</div></div>` : ""}
+          </div>
+        </details>
+      </div>
     </div>
-    <div class="pcard"><h3>${t("avatarH")}</h3>
-      <div class="ob-sec"><span class="ob-l">${t("obEmoji")}</span><div class="em-grid sm">${CAT.emoji.filter(x=>owns("emoji", x.id)).map(x=>`<button type="button" class="em${x.v===S.prof.emoji?" on":""}" data-pem="${x.v}">${x.v}</button>`).join("")}</div></div>
-      <div class="ob-sec"><span class="ob-l">${t("obBg")}</span><div class="sw-row">${CAT.bg.filter(x=>owns("bg", x.id)).map(x=>`<button type="button" class="sw${x.id===S.prof.bg?" on":""}" data-pbg="${x.id}" style="--sw:${x.css}" aria-label="${esc(itemName("bg", x.id))}"></button>`).join("")}</div></div>
+  </section>
+  ${ME && ME.email ? `<section class="acc-sec">
+    <h2 class="acc-sec-h">${t("securityH")}</h2>
+    <div class="acc-kv-list"><div class="acc-kv"><span>${t("emailL")}</span><b>${esc(ME.email)}</b></div></div>
+    ${isSupa ? `<div class="cb-btns" style="margin-top:14px"><button type="button" class="btn sm sec" id="pwChange">${t("pwChange")}</button><button type="button" class="btn sm sec" id="signOut">${t("signOut")}</button></div>` : ""}
+  </section>` : `<section class="acc-sec">
+    <h2 class="acc-sec-h">${t("accInfoH")}</h2>
+    <div class="acc-kv-list">
+      <div class="acc-kv"><span>${t("accCourseL")}</span><b>${esc(COURSES[COURSE].name)} · ${esc(COURSES[COURSE].book)}</b></div>
+      <div class="acc-kv"><span>${t("accProgL")}</span><b>${t("meProg", ct.d, ct.n)}</b></div>
     </div>
-    ${isSupa && ME ? `<div class="pcard"><h3>${t("securityH")}</h3><div class="cb-btns"><button type="button" class="btn sm sec" id="pwChange">${t("pwChange")}</button><button type="button" class="btn sm sec" id="signOut">${t("signOut")}</button></div></div>` : ""}
-  </div>`;
+    <div style="margin-top:12px"><button type="button" class="btn sm sec" id="accToSet">${t("accGoSet")}</button></div>
+  </section>`}`;
   const save = () => { const v = $("#accNameIn").value.trim().replace(/\s+/g, " "); if (!v) return; setProf({name: v}, true); renderAccount(); toast(t("nameSaved")); };
   $("#accNameSave").addEventListener("click", save);
   $("#accNameIn").addEventListener("keydown", e=>{ if (e.key === "Enter") { e.preventDefault(); save(); } });
@@ -339,15 +382,31 @@ function panelAcc(p){
   $$("[data-pbg]", p).forEach(b=>b.addEventListener("click", ()=>{ setProf({bg: b.dataset.pbg}, true); renderAccount(); }));
   const so = $("#signOut"); if (so) so.addEventListener("click", async e=>{ e.currentTarget.disabled = true; await signOut(); });
   const pc = $("#pwChange"); if (pc) pc.addEventListener("click", ()=>{ Auth.recovery = true; renderAccount(); const i = $("#newPw"); if (i) i.focus(); });
+  const toSet = $("#accToSet"); if (toSet) toSet.addEventListener("click", ()=>{ const b = $('[data-tab="set"]', main); if (b) b.click(); });
 }
 function panelSet(p){
   let armed = "";
-  p.innerHTML = `<div class="panel-grid">
-    <div class="pcard"><h3>${t("langH")}</h3><div class="seg big">${[["ru","Русский"],["en","English"]].map(([k,n])=>`<button type="button" data-lang2="${k}" class="${LANG===k?"on":""}">${n}</button>`).join("")}</div></div>
-    <div class="pcard"><h3>${t("courseH")}</h3><div class="seg big">${["fr","es","zh"].map(c=>`<button type="button" data-course2="${c}" class="${COURSE===c?"on":""}">${COURSES[c].name}</button>`).join("")}</div></div>
-    <div class="pcard"><h3>${t("newWordsH")}</h3><div class="seg big">${[5,10,15,20,30].map(n=>`<button type="button" data-nw="${n}" class="${(QZ.perDay||15)===n?"on":""}">${n}</button>`).join("")}</div></div>
-    <div class="pcard"><h3>${t("plSetH")}</h3><p class="muted" style="margin:0;font-size:14px">${t("plSetP")}</p><div class="cb-btns"><button type="button" class="btn sm sec" id="plRetake">${t("plSetBtn")}</button></div></div>
-    <div class="pcard"><h3>${t("resetH")}</h3><div class="cb-btns">${["fr","es","zh"].map(c=>`<button type="button" class="btn sm sec danger" data-reset="${c}">${t("resetCourse", COURSES[c].name)}</button>`).join("")}</div></div>
+  p.innerHTML = `<div class="set-list">
+    <div class="set-row">
+      <div class="set-info"><b>${t("langH")}</b><small>${t("setLangDesc")}</small></div>
+      <div class="set-ctrl"><div class="seg">${[["ru","Русский"],["en","English"]].map(([k,n])=>`<button type="button" data-lang2="${k}" class="${LANG===k?"on":""}">${n}</button>`).join("")}</div></div>
+    </div>
+    <div class="set-row">
+      <div class="set-info"><b>${t("courseH")}</b><small>${t("setCourseDesc")}</small></div>
+      <div class="set-ctrl"><div class="seg">${["fr","es","zh"].map(c=>`<button type="button" data-course2="${c}" class="${COURSE===c?"on":""}">${COURSES[c].name}</button>`).join("")}</div></div>
+    </div>
+    <div class="set-row">
+      <div class="set-info"><b>${t("newWordsH")}</b><small>${t("setNwDesc")}</small></div>
+      <div class="set-ctrl"><div class="seg">${[5,10,15,20,30].map(n=>`<button type="button" data-nw="${n}" class="${(QZ.perDay||15)===n?"on":""}">${n}</button>`).join("")}</div></div>
+    </div>
+    <div class="set-row">
+      <div class="set-info"><b>${t("plSetH")}</b><small>${t("plSetP")}</small></div>
+      <div class="set-ctrl"><button type="button" class="btn sm sec" id="plRetake">${t("plSetBtn")}</button></div>
+    </div>
+    <div class="set-row">
+      <div class="set-info"><b>${t("resetH")}</b><small>${t("setResetDesc")}</small></div>
+      <div class="set-ctrl">${["fr","es","zh"].map(c=>`<button type="button" class="btn sm danger" data-reset="${c}">${COURSES[c].name}</button>`).join("")}</div>
+    </div>
   </div>`;
   $$("[data-lang2]", p).forEach(b=>b.addEventListener("click", ()=>setLang(b.dataset.lang2)));
   $$("[data-course2]", p).forEach(b=>b.addEventListener("click", ()=>{ setCourse(b.dataset.course2, true); renderAccount(); }));
@@ -355,7 +414,7 @@ function panelSet(p){
   $("#plRetake", p).addEventListener("click", ()=>{ PL.on = true; PL.step = "lang"; gateCheck(); });
   $$("[data-reset]", p).forEach(b=>b.addEventListener("click", ()=>{
     const c = b.dataset.reset;
-    if (armed !== c) { armed = c; b.textContent = t("resetConfirm"); b.classList.add("armed"); setTimeout(()=>{ if (armed === c) { armed = ""; b.textContent = t("resetCourse", COURSES[c].name); b.classList.remove("armed"); } }, 5000); return; }
+    if (armed !== c) { armed = c; b.textContent = t("resetConfirm"); b.classList.add("armed"); setTimeout(()=>{ if (armed === c) { armed = ""; b.textContent = COURSES[c].name; b.classList.remove("armed"); } }, 5000); return; }
     resetCourse(c); armed = ""; panelSet(p); toast(t("resetDone"));
   }));
 }
@@ -371,34 +430,45 @@ function resetCourse(c){
 function panelProg(p){
   const c = PROG_C || COURSE, top = c === COURSE ? TOP : (c === "es" ? ES_BUILD(LANG) : c === "zh" ? ZH_BUILD(LANG) : (LANG === "en" ? TOPICS_EN : TOPICS));
   const tests = S.tests.filter(x=>(x.c||"fr") === c);
-  let ex = 0, done = 0, sum = 0, full = 0; top.forEach(tp=>{ const q = topicPct(tp); ex += q.n; done += q.done; sum += q.pct*q.n; if (q.pct >= .995) full++; });
+  let ex = 0, done = 0, sum = 0, full = 0;
+  top.forEach(tp=>{
+    const q = topicPct(tp);
+    const qp = Number.isFinite(q.pct) ? q.pct : 0;
+    const qd = Number.isFinite(q.done) ? q.done : 0;
+    ex += q.n; done += qd; sum += qp * q.n;
+    if (qp >= .995) full++;
+  });
+  const avgPct = ex && Number.isFinite(sum) ? Math.round(sum / ex * 100) : 0;
   const best = tests.reduce((m,x)=>Math.max(m, x.got/(x.total||1)), 0);
   const today = gDay(), cells = [];
   const start = dayShift(today, -55 - ((new Date().getDay() + 6) % 7));
   for (let i = 0; i < 56 + ((new Date().getDay() + 6) % 7) + 1 && cells.length < 63; i++) { const k = dayShift(start, i); if (k > today) break; cells.push([k, S.game.hist[k] || 0]); }
-  p.innerHTML = `<div class="seg big prog-sw">${["fr","es","zh"].map(x=>`<button type="button" data-pc="${x}" class="${c===x?"on":""}">${COURSES[x].name}</button>`).join("")}</div>
-  <div class="kpis">
-    <div class="kpi"><b>${done}<small>/${ex}</small></b><span>${t("stSolved")}</span></div>
-    <div class="kpi"><b>${full}<small>/${top.length}</small></b><span>${t("stTopics")}</span></div>
-    <div class="kpi"><b>${ex ? Math.round(sum/ex*100) : 0}%</b><span>${t("stAvg")}</span></div>
-    <div class="kpi"><b>${tests.length}</b><span>${t("stTests")}</span></div>
-    <div class="kpi"><b>${tests.length ? Math.round(best*100) + "%" : "—"}</b><span>${t("stBest")}</span></div>
+  p.innerHTML = `<div class="acc-prog-top">
+    <div class="seg big prog-sw" style="margin:0">${["fr","es","zh"].map(x=>`<button type="button" data-pc="${x}" class="${c===x?"on":""}">${COURSES[x].name}</button>`).join("")}</div>
   </div>
-  <div class="panel-grid">
-    <div class="pcard"><h3>${t("calH")}</h3><div class="cal">${cells.map(([k,n])=>`<i class="c${n>=10?3:n>=5?2:n?1:0}${k===today?" today":""}" title="${k}: ${n}"></i>`).join("")}</div><small class="muted">${t("todayN", S.game.hist[today] || 0)}</small></div>
+  <div class="acc-kpis">
+    <div class="acc-kpi"><b>${done}<small>/${ex}</small></b><span>${t("stSolved")}</span></div>
+    <div class="acc-kpi"><b>${full}<small>/${top.length}</small></b><span>${t("stTopics")}</span></div>
+    <div class="acc-kpi"><b>${avgPct}%</b><span>${t("stAvg")}</span></div>
+    <div class="acc-kpi"><b>${tests.length}</b><span>${t("stTests")}</span></div>
+    <div class="acc-kpi"><b>${tests.length ? Math.round(best*100) + "%" : "—"}</b><span>${t("stBest")}</span></div>
   </div>
-  <div class="sec-h"><h2>${t("progressByTopic")}</h2></div>
-  <div class="brk">${top.map(tp=>{ const r = topicPct(tp).pct; return `<div class="brk-r"><a href="#${tp.id}">${tp.title}</a><div class="bar"><i class="${r>=.8?"":r>=.5?"mid":"low"}" style="width:${Math.max(r?4:0, r*100)}%"></i></div><span>${Math.round(r*100)}%</span></div>`; }).join("")}</div>
-  <div class="sec-h"><h2>${t("history")}</h2></div>
-  ${tests.length ? `<ul class="hist">${tests.slice().reverse().map(h=>`<li>${esc(h.d)} — <b>${scoreTxt(h)}</b> (${h.got} / ${h.total})</li>`).join("")}</ul>` : `<p class="muted">${t("noTests")}</p>`}`;
+  <div class="acc-act-box">
+    <div><h3>${t("calH")}</h3><small class="muted">${t("todayN", S.game.hist[today] || 0)}</small></div>
+    <div class="cal">${cells.map(([k,n])=>`<i class="c${n>=10?3:n>=5?2:n?1:0}${k===today?" today":""}" title="${k}: ${n}"></i>`).join("")}</div>
+  </div>
+  <h2 class="acc-sec-sub">${t("progressByTopic")}</h2>
+  <div class="acc-brk">${top.map(tp=>{ const raw = topicPct(tp).pct; const r = Number.isFinite(raw) ? raw : 0; return `<div class="brk-r"><a href="#${tp.id}">${tp.title}</a><div class="bar"><i class="${r>=.8?"":r>=.5?"mid":"low"}" style="width:${Math.max(r?4:0, r*100)}%"></i></div><span>${Math.round(r*100)}%</span></div>`; }).join("")}</div>
+  <h2 class="acc-sec-sub">${t("history")}</h2>
+  ${tests.length ? `<ul class="acc-hist">${tests.slice().reverse().map(h=>`<li><span>${esc(h.d)}</span><span><b>${scoreTxt(h)}</b> (${h.got} / ${h.total})</span></li>`).join("")}</ul>` : `<p class="muted">${t("noTests")}</p>`}`;
   $$("[data-pc]", p).forEach(b=>b.addEventListener("click", ()=>{ PROG_C = b.dataset.pc; panelProg(p); }));
 }
 function paintLook(){ const p = $("#accPanel"); if (p && ACC_TAB === "look") panelLook(p); }
 function panelLook(p){
-  const row = (cat, title) => `<div class="pcard"><h3>${title}</h3><div class="look-row">${CAT[cat].map(it=>{
+  const row = (cat, title) => `<section class="acc-sec"><h2 class="acc-sec-h">${title}</h2><div class="look-row" style="margin-top:12px">${CAT[cat].map(it=>{
     const on = (S.prof.eq[cat] || "") === it.id;
-    return `<button type="button" class="look-i${on?" on":""}" data-look="${cat}:${it.id}" title="${esc(itemName(cat, it.id))}">${itemPreview(cat, it)}<span>${esc(itemName(cat, it.id))}</span></button>`; }).join("")}</div></div>`;
-  p.innerHTML = `<div class="pcard"><h3>${t("themeH")}</h3><div class="seg big theme-seg">${["light","dark","system"].map(m=>`<button type="button" data-tm="${m}" class="${S.prof.theme===m?"on":""}">${t("themeModes")[m]}</button>`).join("")}</div></div>
+    return `<button type="button" class="look-i${on?" on":""}" data-look="${cat}:${it.id}" title="${esc(itemName(cat, it.id))}">${itemPreview(cat, it)}<span>${esc(itemName(cat, it.id))}</span></button>`; }).join("")}</div></section>`;
+  p.innerHTML = `<section class="acc-sec"><h2 class="acc-sec-h">${t("themeH")}</h2><div class="seg big theme-seg" style="margin-top:12px">${["light","dark","system"].map(m=>`<button type="button" data-tm="${m}" class="${S.prof.theme===m?"on":""}">${t("themeModes")[m]}</button>`).join("")}</div></section>
     <div id="accLook">${row("theme", t("paletteH"))}${row("frame", t("frameH"))}${row("pattern", t("patternH"))}${row("cursor", t("cursorH"))}</div>`;
   $$("[data-tm]", p).forEach(b=>b.addEventListener("click", ()=>{ const root = document.documentElement; root.classList.add("theme-anim"); setTimeout(()=>root.classList.remove("theme-anim"), 700); setProf({theme: b.dataset.tm}, true); panelLook(p); }));
   $$("[data-look]", p).forEach(b=>b.addEventListener("click", ()=>{ const root = document.documentElement; root.classList.add("theme-anim"); setTimeout(()=>root.classList.remove("theme-anim"), 700); equip(b.dataset.look); panelLook(p); }));

@@ -86,18 +86,39 @@ function renderBank(){
   const rf = tops.filter(x=>x.sec === "ref"); if (rf.length) groups.push([t("ref"), rf]);
   units.forEach(u=>{ const g = tops.filter(x=>x.sec === "cahier" && x.unit === u); if (g.length) groups.push([`Cahier · ${t("unitW")} ${u}`, g]); });
   const tu = tops.filter(x=>x.sec === "tutor"); if (tu.length) groups.push(["Tutor", tu]);
-  main.innerHTML = `<div class="col" style="max-width:980px">
-  <header class="t-head seyes"><p class="eyebrow">${COURSES[COURSE].name} · ${COURSES[COURSE].book}</p><h1>${t("bank")}</h1><p class="t-ru">${t("bankSub")}</p></header>
-  <div class="bank-set">
-    <div class="pcard"><div class="bank-h"><h3>${t("bankTopics")}</h3><span><button type="button" class="chip-t" id="bkAll">${t("bankAll")}</button><button type="button" class="chip-t" id="bkNone">${t("bankNone")}</button></span></div>
-      ${groups.map(([name, g])=>`<div class="bank-g"><button type="button" class="bank-gh" data-grp="${esc(g.map(x=>x.id).join(","))}">${name}</button><div class="tchips">${g.map(tp=>`<button type="button" class="tchip${cfg.sel.includes(tp.id) ? " on" : ""}" data-tp="${tp.id}">${tp.title}<small>${cnt[tp.id]}</small></button>`).join("")}</div></div>`).join("")}
+  main.innerHTML = `<div class="col bk-page">
+  <header class="bk-head">
+    <h1>${t("bank")}</h1>
+    <p>${esc(COURSES[COURSE].name)} · ${esc(COURSES[COURSE].book)} · ${t("bankSub")}</p>
+  </header>
+  <div class="bk-layout">
+    <div class="bk-main">
+      ${groups.map(([name, g])=>`<section class="bk-group">
+        <div class="bk-ghead"><span class="bk-gtit">${name}</span><button type="button" class="bk-gh" data-grp="${esc(g.map(x=>x.id).join(","))}"></button></div>
+        <div class="bk-grid">${g.map(tp=>`<button type="button" class="bk-item${cfg.sel.includes(tp.id) ? " on" : ""}" data-tp="${tp.id}"><span class="bk-box" aria-hidden="true"></span><span class="bk-iname">${tp.title}</span><span class="bk-icnt">${cnt[tp.id]}</span></button>`).join("")}</div>
+      </section>`).join("")}
     </div>
-    <div class="bank-go">
-      <div class="bank-opt"><span class="bank-l">${t("bankCount")}</span><div class="seg big">${[10,20,30,50].map(n=>`<button type="button" data-bn="${n}" class="${cfg.n===n?"on":""}">${n}</button>`).join("")}</div></div>
-      <div class="bank-opt"><span class="bank-l">${t("bankMode")}</span><div class="seg big"><button type="button" data-mix="0" class="${cfg.mix?"":"on"}">${t("bankByTopic")}</button><button type="button" data-mix="1" class="${cfg.mix?"on":""}">${t("bankMix")}</button></div></div>
-      <span class="bank-sp"></span><span class="muted" id="bkAvail"></span><p class="auth-msg" id="bkMsg" data-k="err"></p><button type="button" class="btn pri" id="bkGo">${t("bankGo")}${ARR}</button></div>
+    <aside class="bk-side">
+      <div class="bk-panel">
+        <div class="bk-stat"><b>${t("bankTopics")}</b><span id="bkAvail"></span></div>
+        <div class="bk-quick"><button type="button" class="bk-qbtn" id="bkAll">${t("bankAll")}</button><button type="button" class="bk-qbtn" id="bkNone">${t("bankNone")}</button></div>
+        <div class="bk-opt"><span class="bk-ol">${t("bankCount")}</span><div class="seg">${[10,20,30,50].map(n=>`<button type="button" data-bn="${n}" class="${cfg.n===n?"on":""}">${n}</button>`).join("")}</div></div>
+        <div class="bk-opt"><span class="bk-ol">${t("bankMode")}</span><div class="seg"><button type="button" data-mix="0" class="${cfg.mix?"":"on"}">${t("bankByTopic")}</button><button type="button" data-mix="1" class="${cfg.mix?"on":""}">${t("bankMix")}</button></div></div>
+        <p class="auth-msg" id="bkMsg" data-k="err"></p>
+        <button type="button" class="btn pri bk-go" id="bkGo">${t("bankGo")}${ARR}</button>
+      </div>
+    </aside>
   </div></div>`;
-  const avail = () => { const n = cfg.sel.reduce((s, id)=>s + (cnt[id] || 0), 0); $("#bkAvail").textContent = t("bankAvail", n); $("#bkGo").disabled = !n; };
+  const avail = () => {
+    const n = cfg.sel.reduce((s, id)=>s + (cnt[id] || 0), 0);
+    $("#bkAvail").textContent = t("bankAvail", n);
+    $("#bkGo").disabled = !n;
+    $$("[data-grp]", main).forEach(g=>{
+      const ids = g.dataset.grp.split(",");
+      const selCount = ids.filter(id=>cfg.sel.includes(id)).length;
+      g.textContent = `${selCount}/${ids.length} · ${selCount === ids.length ? t("bankNone") : t("bankAll")}`;
+    });
+  };
   const paint = () => { $$("[data-tp]", main).forEach(b=>b.classList.toggle("on", cfg.sel.includes(b.dataset.tp))); avail(); bankSave(); };
   $$("[data-tp]", main).forEach(b=>b.addEventListener("click", ()=>{ const id = b.dataset.tp; cfg.sel = cfg.sel.includes(id) ? cfg.sel.filter(x=>x!==id) : [...cfg.sel, id]; paint(); }));
   $$("[data-grp]", main).forEach(b=>b.addEventListener("click", ()=>{ const ids = b.dataset.grp.split(","); const all = ids.every(id=>cfg.sel.includes(id)); cfg.sel = all ? cfg.sel.filter(x=>!ids.includes(x)) : [...new Set([...cfg.sel, ...ids])]; paint(); }));
