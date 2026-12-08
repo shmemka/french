@@ -189,7 +189,7 @@ function wireOnboard(){
 }
 
 /* ---------- после первого входа: язык → уровень → тест → стартовый юнит ---------- */
-const PL_UNITS = {fr:{first:"0", test:["1","2","3"]}, es:{first:"1", test:["1","2","3","4"]}, zh:{first:"1", test:["1","3","5","7","9","11","13"]}};
+const PL_UNITS = {fr:{first:"0", test:["1","2","3","4"]}, es:{first:"1", test:["1","2","3","4"]}, zh:{first:"1", test:["1","3","5","7","9","11","13"]}};
 const PL_PER = 4, PL_PASS = 3;
 const plShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const PL_CH = f7("chevron_right", "pl-ch");

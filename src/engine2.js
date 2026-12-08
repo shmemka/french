@@ -47,7 +47,7 @@ const HUE_OF = tp => tp.sec === "gram" ? "g" : tp.sec === "ref" ? "r" : String(t
    ========================================================= */
 const I18N = {
 ru:{
-  units:{"0":"Bienvenue ! (база)","1":"Je suis…","2":"Près de moi","3":"Qu’est-ce qu’on mange ?"},
+  units:{"0":"Bienvenue ! (база)","1":"Je suis…","2":"Près de moi","3":"Qu’est-ce qu’on mange ?","4":"C’est où ?"},
   topics:"Темы", home:"Главная", test:"Самопроверка", quizlet:"Quizlet", cheat:"Памятка", account:"Личный кабинет",
   fromBook:"Из учебника", ref:"Для справки", misc:"Разное", miscSub:"Диалоги и тексты: нажми на реплику — она прозвучит.", hideNav:"Скрыть меню", showNav:"Меню", lang:"Язык",
   you:"Ты", guest:"Гость",
@@ -63,7 +63,7 @@ ru:{
   favAddedEs:"Добавлено в Избранное (Лексика)", spFav:"Добавить в Избранное", spUnfav:"Убрать из Избранного", spLoading:"перевожу…", spNone:"перевод не найден", spOffline:"нет интернета", spAuto:"автоперевод", spAlso:"ещё:", spAltA:x=>`Показать перевод ${x}`, spForm:x=>`форма глагола ${x}`, favAdded:"Добавлено в Избранное (Quizlet)", favRemoved:"Убрано из Избранного",
   qzFav:"Избранное", qzFavSub:"Слова, отмеченные сердечком", qzFavEmptyH:"Здесь пока пусто", qzFavEmpty:"Выдели любое французское слово или фразу на сайте и нажми на сердечко — оно появится здесь. Ещё можно нажать на сердечко рядом со словом в любом наборе.",
   signOut:"Выйти", pwChange:"Сменить пароль", pwNewH:"Новый пароль", pwNew:"Новый пароль (от 6 символов)", pwSave:"Сохранить пароль", pwSaved:"Пароль изменён", cancel:"Отмена",
-  heroEyebrow:"Édito A1 · 2<sup>e</sup> édition · unités 0–3",
+  heroEyebrow:"Édito A1 · 2<sup>e</sup> édition · unités 0–4",
   heroLead:n=>`Грамматика и лексика по юнитам: понятные объяснения со схемами и таблицами, ${n} упражнений с мгновенной проверкой, карточки Quizlet и тест для самопроверки.`,
   startFirst:"Начать с первой темы", solved:"из {n} заданий решено", bookTopics:"тем из учебника", refTopics:"тем для справки", lastTest:"последняя самопроверка",
   how:[["Темы из учебника","Иди по порядку: сначала теория, потом задания под ней."],["Quizlet","Учи слова карточками, режимами «Заучивание», «Письмо» и «Подбор»."],["Памятка","Все таблицы на одной странице — чтобы быстро освежить правило."],["Самопроверка","Случайные вопросы по всем темам — видно, что уже усвоено, а что стоит повторить."]],
@@ -71,7 +71,7 @@ ru:{
   tipNoTts:"Твой браузер не умеет озвучивать текст, поэтому аудио-кнопки скрыты.",
   tipCloud:"Ответы и прогресс сохраняются в облаке и видны с любого устройства, где ты вошёл в Claude.",
   tipLocal:"Ответы и прогресс сохраняются в этом браузере.",
-  bookSub:"Unités 0–3, с. 11–58", refSub:"Объяснения с нуля и то, что просто полезно знать", unit0note:" — основа, на которую опираются юниты 1–3",
+  bookSub:"Unités 0–4, с. 11–72", refSub:"Объяснения с нуля и то, что просто полезно знать", unit0note:" — основа, на которую опираются юниты 1–4",
   refEyebrow:"Для справки", toPractice:n=>`К заданиям (${n})`, practiceSub:"Практика по теме. Ответы проверяются сразу и сохраняются — можно вернуться позже.",
   back:"назад", next:"дальше",
   doneOf:(d,n,p)=>`${d} / ${n} заданий · ${p}%`,
@@ -89,8 +89,8 @@ ru:{
   listenNoTts:"Синтез речи в этом браузере недоступен — прочитай число и напиши его цифрами.", listen:"Слушать", slow:"медленно", listenHint:"Пиши цифры — ответ проверяется сразу", numberN:n=>`число ${n}`,
   cardsLeft:(q,k)=>`Осталось: <b>${q}</b> · знаю: ${k}`, flip:"нажми, чтобы перевернуть", flipA:"перевернуть карточку", knowIt:"Знаю", againCard:"Ещё раз", cardsHint:"«Знаю» убирает карточку, «Ещё раз» — отправляет в конец", deckDone:"Колода пройдена", deckDoneN:n=>`Все ${n} карточек пройдены.`, dirFr:"FR → RU", dirRu:"RU → FR",
   check:"Проверить", readN:(s,n)=>`Прочитано: ${s} / ${n}`, allRead:"<b>Все слова прочитаны</b>",
-  cheatEyebrow:"Unités 1–3 · всё самое важное", cheatSub:"Все таблицы на одном экране — открывай, когда нужно быстро освежить правило.",
-  testEyebrow:"Auto-évaluation · unités 0–3", testSub:n=>`Вопросы берутся случайно из банка (${n} шт.) по всем темам юнитов 1–2. Каждый раз — новый вариант. В конце — оценка из 20 и разбор по темам.`,
+  cheatEyebrow:"Unités 1–4 · всё самое важное", cheatSub:"Все таблицы на одном экране — открывай, когда нужно быстро освежить правило.",
+  testEyebrow:"Auto-évaluation · unités 0–4", testSub:n=>`Вопросы берутся случайно из банка (${n} шт.) по всем темам юнитов 0–4. Каждый раз — новый вариант. В конце — оценка из 20 и разбор по темам.`,
   modeNow:"Проверять сразу", modeEnd:"В конце", modeGroup:"Режим проверки", qN:n=>`${n} вопросов`, myTries:"Мои попытки",
   testRunEyebrow:(n,now)=>`Contrôle blanc · ${n} questions · ${now?"проверка сразу":"проверка в конце"}`,
   testRunSub:now=>now?"Каждый ответ проверяется сразу. Засчитывается первая попытка. В конце нажми «Узнать оценку».":"Отвечай на всё, потом нажми «Сдать работу» внизу.",
@@ -122,7 +122,7 @@ ru:{
   qzList:"Слова набора", qzStar:"отметить звёздочкой", qzSay:"произнести", qzLvShort:["новое","учу","почти","знаю"]
 },
 en:{
-  units:{"0":"Bienvenue ! (basics)","1":"Je suis…","2":"Près de moi","3":"Qu’est-ce qu’on mange ?"},
+  units:{"0":"Bienvenue ! (basics)","1":"Je suis…","2":"Près de moi","3":"Qu’est-ce qu’on mange ?","4":"C’est où ?"},
   topics:"Topics", home:"Home", test:"Self-check", quizlet:"Quizlet", cheat:"Quick reference", account:"My account",
   fromBook:"From the textbook", ref:"Reference", misc:"Miscellaneous", miscSub:"Dialogues and texts: tap a line to hear it.", hideNav:"Hide menu", showNav:"Menu", lang:"Language",
   you:"You", guest:"Guest",
@@ -138,7 +138,7 @@ en:{
   favAddedEs:"Added to Favourites (Vocabulary)", spFav:"Add to Favourites", spUnfav:"Remove from Favourites", spLoading:"translating…", spNone:"no translation found", spOffline:"you’re offline", spAuto:"machine translation", spAlso:"also:", spAltA:x=>`Show translation ${x}`, spForm:x=>`form of the verb ${x}`, favAdded:"Added to Favourites (Quizlet)", favRemoved:"Removed from Favourites",
   qzFav:"Favourites", qzFavSub:"Words you’ve marked with a heart", qzFavEmptyH:"Nothing here yet", qzFavEmpty:"Select any French word or phrase on the site and tap the heart — it will appear here. You can also tap the heart next to a word in any set.",
   signOut:"Sign out", pwChange:"Change password", pwNewH:"New password", pwNew:"New password (6+ characters)", pwSave:"Save password", pwSaved:"Password changed", cancel:"Cancel",
-  heroEyebrow:"Édito A1 · 2<sup>e</sup> édition · unités 0–3",
+  heroEyebrow:"Édito A1 · 2<sup>e</sup> édition · unités 0–4",
   heroLead:n=>`Grammar and vocabulary unit by unit: clear explanations with diagrams and tables, ${n} exercises with instant checking, Quizlet flashcards and a self-check test.`,
   startFirst:"Start with the first topic", solved:"of {n} exercises done", bookTopics:"textbook topics", refTopics:"reference topics", lastTest:"last self-check",
   how:[["Textbook topics","Go in order: first the explanation, then the exercises below it."],["Quizlet","Learn words with flashcards, Learn, Write and Match modes."],["Quick reference","All the tables on one page — for a quick refresher."],["Self-check","Random questions across all topics — see what you’ve mastered and what to review."]],
@@ -146,7 +146,7 @@ en:{
   tipNoTts:"Your browser can’t read text aloud, so the audio buttons are hidden.",
   tipCloud:"Your answers and progress are saved in the cloud and available on any device where you’re signed in to Claude.",
   tipLocal:"Your answers and progress are saved in this browser.",
-  bookSub:"Unités 0–3, p. 11–58", refSub:"Explanations from scratch and things that are good to know", unit0note:" — the basics units 1–3 build on",
+  bookSub:"Unités 0–4, p. 11–72", refSub:"Explanations from scratch and things that are good to know", unit0note:" — the basics units 1–4 build on",
   refEyebrow:"Reference", toPractice:n=>`Go to exercises (${n})`, practiceSub:"Practice for this topic. Answers are checked instantly and saved — you can come back later.",
   back:"back", next:"next",
   doneOf:(d,n,p)=>`${d} / ${n} exercises · ${p}%`,
@@ -164,8 +164,8 @@ en:{
   listenNoTts:"Speech isn’t available in this browser — read the number and write it in digits.", listen:"Listen", slow:"slowly", listenHint:"Type the digits — checked instantly", numberN:n=>`number ${n}`,
   cardsLeft:(q,k)=>`Left: <b>${q}</b> · known: ${k}`, flip:"click to flip", flipA:"flip the card", knowIt:"I know it", againCard:"Again", cardsHint:"«I know it» removes the card, «Again» sends it to the end", deckDone:"Deck finished", deckDoneN:n=>`All ${n} cards done.`, dirFr:"FR → EN", dirRu:"EN → FR",
   check:"Check", readN:(s,n)=>`Read: ${s} / ${n}`, allRead:"<b>All words read</b>",
-  cheatEyebrow:"Unités 1–3 · the essentials", cheatSub:"All the tables on one screen — open it whenever you need a quick refresher.",
-  testEyebrow:"Auto-évaluation · unités 0–3", testSub:n=>`Questions are drawn at random from a bank of ${n} covering every topic of units 1–2. A new version every time. At the end you get a grade out of 20 and a breakdown by topic.`,
+  cheatEyebrow:"Unités 1–4 · the essentials", cheatSub:"All the tables on one screen — open it whenever you need a quick refresher.",
+  testEyebrow:"Auto-évaluation · unités 0–4", testSub:n=>`Questions are drawn at random from a bank of ${n} covering every topic of units 0–4. A new version every time. At the end you get a grade out of 20 and a breakdown by topic.`,
   modeNow:"Check instantly", modeEnd:"At the end", modeGroup:"Checking mode", qN:n=>`${n} questions`, myTries:"My attempts",
   testRunEyebrow:(n,now)=>`Contrôle blanc · ${n} questions · ${now?"instant checking":"checked at the end"}`,
   testRunSub:now=>now?"Each answer is checked instantly. Your first attempt counts. At the end click «Get my grade».":"Answer everything, then click «Hand in» at the bottom.",
@@ -246,7 +246,7 @@ const COURSES = {fr:{code:"FR", name:"Français", book:"Édito A1"}, es:{code:"E
 const ZH_CACHE = {};
 /* испанский и китайский устроены одинаково: юниты учебника без Livre / Cahier / Tutor */
 const notFr = () => COURSE !== "fr";
-const UNITS = () => COURSE === "es" ? ["1","2","3","4"] : COURSE === "zh" ? Array.from({length:15}, (_, i)=>String(i + 1)) : ["0","1","2","3"];
+const UNITS = () => COURSE === "es" ? ["1","2","3","4"] : COURSE === "zh" ? Array.from({length:15}, (_, i)=>String(i + 1)) : ["0","1","2","3","4"];
 const unitWord = () => COURSE === "es" ? t("unitWes") : COURSE === "zh" ? t("unitWzh") : t("unitW");
 const unitName = u => COURSE === "es" ? t("esUnits")[u] : COURSE === "zh" ? zhUnitName(u) : t("units")[u];
 const zhUnitName = u => { const d = ZH_LS.find(x=>String(x.n) === String(u)); return d ? `<span lang="zh-CN">${d.zh}</span>` : ""; };
