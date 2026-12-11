@@ -1735,7 +1735,7 @@ button.si{font:inherit;color:inherit;border:0;cursor:pointer}
   .app.nav-off{grid-template-columns:minmax(0,1fr)}
 }
 @media (min-width:980px){.nav{position:sticky;top:0;height:100vh;margin:0;background:transparent;box-shadow:none;border-radius:0;padding:12px 10px 12px max(12px,env(safe-area-inset-left,0px))}}
-.panel{min-width:0;display:flex;flex-direction:column;background:var(--sheet);margin:12px max(12px,env(safe-area-inset-right,0px)) 0 0;border-radius:20px 20px 0 0;min-height:calc(100vh - 12px);box-shadow:0 0 0 1px var(--line-2),0 1px 3px rgba(20,24,50,.04);
+.panel{min-width:0;display:flex;flex-direction:column;background:var(--sheet);margin:12px max(12px,env(safe-area-inset-right,0px)) 0 0;border-radius:20px 20px 0 0;min-height:calc(100vh - 12px);box-shadow:none;
   --sh-1:0 0 0 1px var(--line-2),0 1px 2px rgba(20,24,50,.035);
   --sh-2:0 0 0 1px var(--line-2),0 8px 24px rgba(20,24,50,.06)}
 .app.nav-off .panel{margin-left:max(12px,env(safe-area-inset-left,0px))}
@@ -1767,7 +1767,7 @@ button.si{font:inherit;color:inherit;border:0;cursor:pointer}
 .nav-main{gap:1px;margin-bottom:2px}
 .nav a.nl{gap:10px;padding:7px 10px;border-radius:10px;font-size:14px;color:var(--ink-2);transition:background .15s,color .15s,box-shadow .15s}
 .nav a.nl:hover{background:var(--fill);color:var(--ink);transform:none}
-.nav a.nl.on{background:var(--sheet);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line-2),0 1px 3px rgba(20,24,50,.07)}
+.nav a.nl.on{background:var(--sheet);color:var(--ink);font-weight:600;box-shadow:none}
 .nav a.nl.big,.nav a.nl.big.on{font-size:14.5px;padding:8px 10px}
 .nav a.nl.big{font-weight:500;color:var(--ink-2)}
 .nav a.nl.big.on{color:var(--ink);font-weight:600}
@@ -1800,8 +1800,8 @@ button.si{font:inherit;color:inherit;border:0;cursor:pointer}
 .nsr .nl-t{display:flex;flex-direction:column;min-width:0;gap:1px}
 .nsr small{font-size:11.5px;color:var(--ink-3);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav-empty{margin:10px 10px}
-.mew{background:var(--sheet);border-radius:14px;padding:9px 11px;box-shadow:0 0 0 1px var(--line-2),var(--lift)}
-.mew:hover,.mew.on{background:var(--sheet);box-shadow:0 0 0 1px var(--line-3),0 2px 8px rgba(20,24,50,.07)}
+.mew{background:transparent;border-radius:14px;padding:9px 11px;box-shadow:none}
+.mew:hover,.mew.on{background:var(--fill);box-shadow:none}
 .nav-foot{padding:10px 0 0;margin-top:0}
 /* профиль внизу сайдбара — как выпадающий список курса сверху */
 .mew{min-height:54px;padding:8px 10px;gap:10px}
