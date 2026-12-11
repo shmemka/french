@@ -21199,7 +21199,7 @@ const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"
 const plural = (n, f) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? f[2] : b > 1 && b < 5 ? f[1] : b === 1 ? f[0] : f[2]; };
 const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const ls = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} } };
-const ICO_TROPHY = f7("rosette");
+const ICO_TROPHY = f7("checkmark_seal");
 const ICON_PLAY = f7("speaker_2_fill");
 /* стрелки в кнопках — тоже иконки Framework7 */
 const ARR = f7("arrow_right", "f7-arr"), ARL = f7("arrow_left", "f7-arr"), ARD = f7("arrow_down", "f7-arr");
